@@ -1,0 +1,93 @@
+table results_secondary
+	lineageTag: 721cdc0d-0673-5868-834f-3d83559e6310
+
+	column arm
+		dataType: string
+		isHidden
+		lineageTag: 330c35fe-8614-5e9d-8ffe-a00e63b6e7e0
+		summarizeBy: none
+		sourceColumn: arm
+
+	column metric_label
+		dataType: string
+		lineageTag: 7670f6ff-b791-5afc-8fd5-723e0f07fc52
+		summarizeBy: none
+		sourceColumn: metric_label
+		sortByColumn: metric_sort
+
+	column metric_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5a0a48dc-86b1-5e4f-a60c-a33dd6fce662
+		summarizeBy: none
+		sourceColumn: metric_sort
+
+	column email_rate_pct
+		dataType: double
+		lineageTag: f50f14eb-3e71-5cf8-ac82-f37a11c571bb
+		summarizeBy: none
+		sourceColumn: email_rate_pct
+
+	column control_rate_pct
+		dataType: double
+		lineageTag: 458ea2ac-08c4-53db-86c3-ca6af0fb889f
+		summarizeBy: none
+		sourceColumn: control_rate_pct
+
+	column lift_pp
+		dataType: double
+		formatString: 0.00
+		lineageTag: be573bdf-fa98-5b4b-9161-c682d7c74596
+		summarizeBy: none
+		sourceColumn: lift_pp
+
+	column relative_pct
+		dataType: double
+		lineageTag: 46d1f8a5-c93f-57f5-9713-805535bb092b
+		summarizeBy: none
+		sourceColumn: relative_pct
+
+	column ci_low_pp
+		dataType: double
+		formatString: 0.00
+		lineageTag: 03925c0f-3368-55c0-86e5-d135921dddb9
+		summarizeBy: none
+		sourceColumn: ci_low_pp
+
+	column ci_high_pp
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0f8c0d06-b27e-5f49-8c6b-3aaef96dba80
+		summarizeBy: none
+		sourceColumn: ci_high_pp
+
+	column p_value
+		dataType: double
+		lineageTag: 47206ca6-e4bf-5e38-b1a8-1ee8cb694aad
+		summarizeBy: none
+		sourceColumn: p_value
+
+	partition results_secondary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "results_secondary.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"arm", type text},
+				        {"metric_label", type text},
+				        {"metric_sort", Int64.Type},
+				        {"email_rate_pct", type number},
+				        {"control_rate_pct", type number},
+				        {"lift_pp", type number},
+				        {"relative_pct", type number},
+				        {"ci_low_pp", type number},
+				        {"ci_high_pp", type number},
+				        {"p_value", type number}
+				    }, "en-US")
+				in
+				    Typed

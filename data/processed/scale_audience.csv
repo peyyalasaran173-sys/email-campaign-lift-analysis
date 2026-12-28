@@ -1,0 +1,7 @@
+data_source,channel,customers,mean_history
+Real,Multichannel,1835,830.1526975476839
+Real,Phone,1409,816.6597515968773
+Real,Web,1434,825.2312831241283
+Simulated,Multichannel,26846,829.1853058183714
+Simulated,Phone,20618,817.6718765156659
+Simulated,Web,21232,825.9046053127354

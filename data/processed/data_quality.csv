@@ -1,0 +1,15 @@
+check_order,check_name,observed,expected,status
+1,rows in source,64000,64000,PASS
+2,rows lost or added by cleaning,0,0,PASS
+3,blank values in source,0,0,PASS
+4,purchase without a visit,0,0,PASS
+5,spend and purchase flag disagree,0,0,PASS
+6,bought neither mens nor womens,0,0,PASS
+7,history outside its history_segment band,0,0,PASS
+101,rows that are exact copies of an earlier row,6562,,INFO
+102,customers at the minimum history value,7947,,INFO
+103,minimum history (dollars),29.99,,INFO
+104,maximum history (dollars),3345.93,,INFO
+105,customers who spent anything after the send,578,,INFO
+106,maximum spend after the send (dollars),499.0,,INFO
+107,customers at the maximum spend value,12,,INFO

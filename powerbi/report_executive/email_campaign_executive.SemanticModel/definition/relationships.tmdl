@@ -1,0 +1,23 @@
+relationship 3927d978-58d0-5051-923c-61a217df50b9
+	fromColumn: fact_customers.arm
+	toColumn: dim_arm.arm
+
+relationship f59d90b6-585b-57bf-af04-e6d1978c2ae1
+	fromColumn: results_primary.arm
+	toColumn: dim_arm.arm
+
+relationship 81a7c7fb-127e-5d30-accc-2c4d8195f6ed
+	fromColumn: results_secondary.arm
+	toColumn: dim_arm.arm
+
+relationship cf1dad4d-ddde-56f3-ab18-6d43b9c1a3de
+	fromColumn: results_segments.arm
+	toColumn: dim_arm.arm
+
+relationship f5d9126c-ccbc-5b06-8852-cd74c78d3390
+	fromColumn: results_interactions.arm
+	toColumn: dim_arm.arm
+
+relationship 6f547b1a-ac8c-518c-8e78-86efbda6c70b
+	fromColumn: fact_customers.data_source
+	toColumn: dim_source.data_source

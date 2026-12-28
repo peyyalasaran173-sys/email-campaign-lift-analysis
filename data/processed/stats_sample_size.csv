@@ -1,0 +1,11 @@
+metric,lift,unit,n_per_arm
+conversion,0.1,percentage points,97017
+conversion,0.2,percentage points,26188
+conversion,0.3,percentage points,12498
+conversion,0.5,percentage points,5116
+conversion,1.0,percentage points,1663
+spend,0.1,dollars,210562
+spend,0.25,dollars,33690
+spend,0.5,dollars,8423
+spend,0.75,dollars,3744
+spend,1.0,dollars,2106

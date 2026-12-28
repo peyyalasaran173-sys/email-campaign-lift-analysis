@@ -1,0 +1,67 @@
+table fact_customers
+	lineageTag: 220a1a98-85cc-5517-8f5b-bfa84164f410
+
+	column arm
+		dataType: string
+		isHidden
+		lineageTag: 75af9a38-6635-5a15-aa28-6241ceabee35
+		summarizeBy: none
+		sourceColumn: arm
+
+	column visit
+		dataType: int64
+		formatString: 0
+		lineageTag: bb5116d5-c8b7-5a97-8495-2de1be25088b
+		summarizeBy: none
+		sourceColumn: visit
+
+	column conversion
+		dataType: int64
+		formatString: 0
+		lineageTag: 19821c85-cec3-52e2-8753-03833dac9017
+		summarizeBy: none
+		sourceColumn: conversion
+
+	column spend
+		dataType: double
+		lineageTag: 50441bb3-06f8-5fb9-90d0-c1d390002a65
+		summarizeBy: none
+		sourceColumn: spend
+
+	column data_source
+		dataType: string
+		isHidden
+		lineageTag: bc582b61-7d08-563b-a22c-6a787f3302f1
+		summarizeBy: none
+		sourceColumn: data_source
+
+	partition fact_customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "fact_customers.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"customer_id", Int64.Type},
+				        {"arm", type text},
+				        {"recency", Int64.Type},
+				        {"recency_band", type text},
+				        {"history_segment", type text},
+				        {"history", type number},
+				        {"channel", type text},
+				        {"zip_code", type text},
+				        {"customer_type", type text},
+				        {"prior_category", type text},
+				        {"visit", Int64.Type},
+				        {"conversion", Int64.Type},
+				        {"spend", type number},
+				        {"recency_band_sort", Int64.Type},
+				        {"history_segment_sort", Int64.Type},
+				        {"data_source", type text}
+				    }, "en-US"),
+				    Kept = Table.SelectColumns(Typed, {"arm", "visit", "conversion", "spend", "data_source"})
+				in
+				    Kept

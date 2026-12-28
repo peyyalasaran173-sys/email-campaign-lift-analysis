@@ -1,0 +1,91 @@
+table results_scenarios
+	lineageTag: 5f534d31-a5ff-5085-897e-475160dc9b05
+
+	column scenario_basis
+		dataType: string
+		lineageTag: 9f04f6f7-b001-52ba-bf8d-6a898bd1f13b
+		summarizeBy: none
+		sourceColumn: scenario_basis
+
+	column margin_pct
+		dataType: int64
+		formatString: 0
+		lineageTag: a00d0a56-9590-5699-a24a-7d041ac244d1
+		summarizeBy: none
+		sourceColumn: margin_pct
+
+	column cost_per_email
+		dataType: double
+		formatString: 0.00
+		lineageTag: e718a56b-de36-5366-9002-57915a6ce5fe
+		summarizeBy: none
+		sourceColumn: cost_per_email
+
+	column is_base_case
+		dataType: int64
+		formatString: 0
+		lineageTag: cc0cda37-9048-5dc1-bfe0-11b3424bdd9c
+		summarizeBy: none
+		sourceColumn: is_base_case
+
+	column mens_decision
+		dataType: string
+		lineageTag: ce6b83f3-60ee-58ea-868f-77875cf2d114
+		summarizeBy: none
+		sourceColumn: mens_decision
+
+	column womens_decision
+		dataType: string
+		lineageTag: 0e102317-a55b-528c-a28a-24b1d5957ac5
+		summarizeBy: none
+		sourceColumn: womens_decision
+
+	column decisions
+		dataType: string
+		lineageTag: a55231d8-fc4d-54b5-aec3-7766c369a2ee
+		summarizeBy: none
+		sourceColumn: decisions
+
+	column recommendation
+		dataType: string
+		lineageTag: 190da8e2-eb77-5343-aff5-c33de70e5a58
+		summarizeBy: none
+		sourceColumn: recommendation
+
+	column margin_label
+		dataType: string
+		lineageTag: fedadb18-84e7-5a5d-ace8-724ef952ef87
+		summarizeBy: none
+		sourceColumn: margin_label
+		sortByColumn: margin_pct
+
+	column cost_label
+		dataType: string
+		lineageTag: 60ae35cf-40c3-5dcc-b424-49de05b1f63d
+		summarizeBy: none
+		sourceColumn: cost_label
+		sortByColumn: cost_per_email
+
+	partition results_scenarios = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "results_scenarios.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"scenario_basis", type text},
+				        {"margin_pct", Int64.Type},
+				        {"cost_per_email", type number},
+				        {"is_base_case", Int64.Type},
+				        {"mens_decision", type text},
+				        {"womens_decision", type text},
+				        {"decisions", type text},
+				        {"recommendation", type text}
+				    }, "en-US"),
+				    Label0 = Table.AddColumn(Typed, "margin_label", each Number.ToText([margin_pct], "0", "en-US") & "%", type text),
+				    Label1 = Table.AddColumn(Label0, "cost_label", each "$" & Number.ToText([cost_per_email], "0.00", "en-US"), type text)
+				in
+				    Label1

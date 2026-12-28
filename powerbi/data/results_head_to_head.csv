@@ -1,0 +1,4 @@
+comparison,metric,unit,difference,ci_low,ci_high,p_value
+Mens E-Mail vs Womens E-Mail,conversion_rate,percentage points,0.3693949008530437,0.17435127374671971,0.5644385279593677,0.0002051537746568838
+Mens E-Mail vs Womens E-Mail,visit_rate,percentage points,3.135645706447826,2.428507102723248,3.842784310172404,3.802165220636663e-18
+Mens E-Mail vs Womens E-Mail,mean_spend,dollars,0.3454149399579398,0.032561449626095085,0.6582684302897845,0.03046865118529935

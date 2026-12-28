@@ -1,0 +1,13 @@
+analysis_type,dimension_label,dimension_sort,arm,levels,p_value,p_bh,differs_after_correction
+Exploratory,Months since purchase,1,Mens E-Mail,4,0.5138676262246702,0.6166411514696042,No
+Exploratory,Months since purchase,1,Womens E-Mail,4,0.8009922133197661,0.8738096872579266,No
+Exploratory,Past-year spend,2,Mens E-Mail,7,0.5115101439908909,0.6166411514696042,No
+Exploratory,Past-year spend,2,Womens E-Mail,7,0.04159559596527486,0.24957357579164915,No
+Exploratory,Past channel,3,Mens E-Mail,3,0.33015052934808675,0.5140906104370224,No
+Exploratory,Past channel,3,Womens E-Mail,3,0.16656208151745955,0.45636432416207945,No
+Exploratory,Area,4,Mens E-Mail,3,0.9770101813125927,0.9770101813125928,No
+Exploratory,Area,4,Womens E-Mail,3,0.21481993144268186,0.45636432416207945,No
+Exploratory,New or established,5,Mens E-Mail,2,0.18870170030501646,0.45636432416207945,No
+Exploratory,New or established,5,Womens E-Mail,2,0.017742377195475688,0.21290852634570825,No
+Exploratory,Past category,6,Mens E-Mail,3,0.22818216208103975,0.45636432416207945,No
+Exploratory,Past category,6,Womens E-Mail,3,0.34272707362468163,0.5140906104370224,No

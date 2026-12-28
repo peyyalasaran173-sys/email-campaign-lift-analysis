@@ -1,0 +1,4 @@
+check,observed,rule,passed
+Sample ratio mismatch (p-value),0.9036929575604195,pass if p >= 0.001,True
+Largest absolute standardized mean difference,0.016359543173779502,pass if <= 0.1,True
+Failed data quality rules,0.0,pass if 0,True

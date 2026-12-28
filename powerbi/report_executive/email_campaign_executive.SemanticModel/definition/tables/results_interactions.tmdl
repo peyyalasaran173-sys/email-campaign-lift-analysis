@@ -1,0 +1,79 @@
+table results_interactions
+	lineageTag: cde157d9-5673-5c2c-ac5e-9b1dc008b961
+
+	column analysis_type
+		dataType: string
+		lineageTag: ae584d58-aa2c-5276-a635-c289c734add9
+		summarizeBy: none
+		sourceColumn: analysis_type
+
+	column dimension_label
+		dataType: string
+		lineageTag: b1d9f96f-5f58-5ad9-a4d2-2ca7148356ab
+		summarizeBy: none
+		sourceColumn: dimension_label
+		sortByColumn: dimension_sort
+
+	column dimension_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7627c3bf-a6a7-5cd1-b16d-442773cb69ec
+		summarizeBy: none
+		sourceColumn: dimension_sort
+
+	column arm
+		dataType: string
+		isHidden
+		lineageTag: 4b230a01-23fd-5d2b-98f2-903acfcbc4b4
+		summarizeBy: none
+		sourceColumn: arm
+
+	column levels
+		dataType: int64
+		formatString: 0
+		lineageTag: 032b04f2-5a58-58d1-b3c7-7c85c5dfc6a9
+		summarizeBy: none
+		sourceColumn: levels
+
+	column p_value
+		dataType: double
+		formatString: 0.000
+		lineageTag: 057a95ca-32cd-5d1b-99a6-5709bde77d29
+		summarizeBy: none
+		sourceColumn: p_value
+
+	column p_bh
+		dataType: double
+		formatString: 0.000
+		lineageTag: 6bcc8cb9-2ae5-5a1c-8853-83dca10985ba
+		summarizeBy: none
+		sourceColumn: p_bh
+
+	column differs_after_correction
+		dataType: string
+		lineageTag: 91e9a325-40f3-5f41-ae0b-b0ddff2dc8f9
+		summarizeBy: none
+		sourceColumn: differs_after_correction
+
+	partition results_interactions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "results_interactions.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"analysis_type", type text},
+				        {"dimension_label", type text},
+				        {"dimension_sort", Int64.Type},
+				        {"arm", type text},
+				        {"levels", Int64.Type},
+				        {"p_value", type number},
+				        {"p_bh", type number},
+				        {"differs_after_correction", type text}
+				    }, "en-US")
+				in
+				    Typed

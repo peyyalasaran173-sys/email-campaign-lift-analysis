@@ -1,0 +1,15 @@
+table 'Margin Assumption'
+	lineageTag: 1fabf21c-42b5-5e8c-ad29-64eb994065d6
+
+	column Margin
+		dataType: double
+		formatString: 0%
+		lineageTag: 72efccdb-94a2-57cc-b713-5973110e77be
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Margin]
+
+	partition 'Margin Assumption' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( 20, 60, 1 ), "Margin", DIVIDE ( [Value], 100 ) )

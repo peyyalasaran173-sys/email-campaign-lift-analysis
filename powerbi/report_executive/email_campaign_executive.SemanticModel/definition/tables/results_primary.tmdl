@@ -1,0 +1,110 @@
+table results_primary
+	lineageTag: 0e57258b-a760-5252-acaa-1173449fff32
+
+	column arm
+		dataType: string
+		isHidden
+		lineageTag: c169e7c9-720a-5556-af53-d05da7d41496
+		summarizeBy: none
+		sourceColumn: arm
+
+	column n
+		dataType: int64
+		formatString: 0
+		lineageTag: 6be36b06-c313-5732-862b-310f0116e715
+		summarizeBy: none
+		sourceColumn: n
+
+	column control_n
+		dataType: int64
+		formatString: 0
+		lineageTag: 2588b9b7-2d3a-5e76-9913-cbf2209c06fb
+		summarizeBy: none
+		sourceColumn: control_n
+
+	column mean_spend
+		dataType: double
+		lineageTag: f4f7be84-7424-5c7a-b171-4c2fe7828ca8
+		summarizeBy: none
+		sourceColumn: mean_spend
+
+	column control_mean_spend
+		dataType: double
+		lineageTag: a46c61e6-d798-55c6-bcba-f70e97ff5a73
+		summarizeBy: none
+		sourceColumn: control_mean_spend
+
+	column spend_lift
+		dataType: double
+		lineageTag: 6176ed80-f8ac-5211-8002-dbbd2c023dd1
+		summarizeBy: none
+		sourceColumn: spend_lift
+
+	column spend_lift_rel_pct
+		dataType: double
+		lineageTag: e8e57d8e-d746-58bd-b7cf-fc4dc041f7f8
+		summarizeBy: none
+		sourceColumn: spend_lift_rel_pct
+
+	column ci_low
+		dataType: double
+		lineageTag: 3505fb93-c156-59ca-9378-0b99ca1be0a3
+		summarizeBy: none
+		sourceColumn: ci_low
+
+	column ci_high
+		dataType: double
+		lineageTag: 1e06bf71-16e5-5278-96a8-f16cdd2c39c7
+		summarizeBy: none
+		sourceColumn: ci_high
+
+	column p_value
+		dataType: double
+		lineageTag: 4ef3a6d0-dac7-5435-97fa-614123f696ad
+		summarizeBy: none
+		sourceColumn: p_value
+
+	column p_holm
+		dataType: double
+		lineageTag: 54f1f25e-2c61-523a-a46c-f15dffba457b
+		summarizeBy: none
+		sourceColumn: p_holm
+
+	column boot_ci_low
+		dataType: double
+		lineageTag: 759d297e-0736-5573-ab2b-3e37a43352c5
+		summarizeBy: none
+		sourceColumn: boot_ci_low
+
+	column boot_ci_high
+		dataType: double
+		lineageTag: 16570b23-02fd-5bab-b8d0-4c5d56989908
+		summarizeBy: none
+		sourceColumn: boot_ci_high
+
+	partition results_primary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "results_primary.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"arm", type text},
+				        {"n", Int64.Type},
+				        {"control_n", Int64.Type},
+				        {"mean_spend", type number},
+				        {"control_mean_spend", type number},
+				        {"spend_lift", type number},
+				        {"spend_lift_rel_pct", type number},
+				        {"ci_low", type number},
+				        {"ci_high", type number},
+				        {"p_value", type number},
+				        {"p_holm", type number},
+				        {"boot_ci_low", type number},
+				        {"boot_ci_high", type number}
+				    }, "en-US")
+				in
+				    Typed

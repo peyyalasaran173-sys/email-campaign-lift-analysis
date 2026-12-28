@@ -1,0 +1,65 @@
+table results_head_to_head
+	lineageTag: 999f6d55-cb74-5f85-b88e-c11c27cd5434
+
+	column comparison
+		dataType: string
+		lineageTag: 793e55dc-3047-5e20-9227-7198c40b9945
+		summarizeBy: none
+		sourceColumn: comparison
+
+	column metric
+		dataType: string
+		lineageTag: 888308cb-80b6-5a6e-a245-4541340bde04
+		summarizeBy: none
+		sourceColumn: metric
+
+	column unit
+		dataType: string
+		lineageTag: 9ce2f658-4d6b-5335-80c8-c7437942c7c5
+		summarizeBy: none
+		sourceColumn: unit
+
+	column difference
+		dataType: double
+		lineageTag: b7821c03-e7a2-56b7-b8ca-6bfb92e8fe1a
+		summarizeBy: none
+		sourceColumn: difference
+
+	column ci_low
+		dataType: double
+		lineageTag: 3d1a90da-b09a-55ea-b7c2-fd6b981e48fc
+		summarizeBy: none
+		sourceColumn: ci_low
+
+	column ci_high
+		dataType: double
+		lineageTag: 6ad3f211-84d0-578b-b58e-402e0bc62d65
+		summarizeBy: none
+		sourceColumn: ci_high
+
+	column p_value
+		dataType: double
+		lineageTag: c04facc8-6657-5a04-9218-d8659d1909a1
+		summarizeBy: none
+		sourceColumn: p_value
+
+	partition results_head_to_head = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "results_head_to_head.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"comparison", type text},
+				        {"metric", type text},
+				        {"unit", type text},
+				        {"difference", type number},
+				        {"ci_low", type number},
+				        {"ci_high", type number},
+				        {"p_value", type number}
+				    }, "en-US")
+				in
+				    Typed

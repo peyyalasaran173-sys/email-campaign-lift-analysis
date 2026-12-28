@@ -1,0 +1,18 @@
+check_order,check_name,data_source,observed,expected,status
+1,rows,Real,64000,64000,PASS
+1,rows,Simulated,936000,936000,PASS
+2,repeated customer ids,Real,0,0,PASS
+2,repeated customer ids,Simulated,0,0,PASS
+3,purchase without a visit,Real,0,0,PASS
+3,purchase without a visit,Simulated,0,0,PASS
+4,spend and purchase flag disagree,Real,0,0,PASS
+4,spend and purchase flag disagree,Simulated,0,0,PASS
+5,bought neither mens nor womens,Real,0,0,PASS
+5,bought neither mens nor womens,Simulated,0,0,PASS
+6,history outside its history_segment band,Real,0,0,PASS
+6,history outside its history_segment band,Simulated,0,0,PASS
+7,history outside the real range,Real,0,0,PASS
+7,history outside the real range,Simulated,0,0,PASS
+8,spend outside the real range,Real,0,0,PASS
+8,spend outside the real range,Simulated,0,0,PASS
+9,ids present in both real and simulated,Both,0,0,PASS

@@ -1,0 +1,49 @@
+table dim_arm
+	lineageTag: d08e288e-1607-5498-bef6-7530b68c1b24
+
+	column arm
+		dataType: string
+		lineageTag: 7613f6f2-471f-5157-b821-3e86f3933fc5
+		summarizeBy: none
+		sourceColumn: arm
+		sortByColumn: arm_sort
+
+	column arm_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ac5f493a-fb9a-5bf7-8b36-00dac2a85828
+		summarizeBy: none
+		sourceColumn: arm_sort
+
+	column is_email
+		dataType: int64
+		formatString: 0
+		lineageTag: 73e53eec-8084-53f7-b5d3-d7152f92ac25
+		summarizeBy: none
+		sourceColumn: is_email
+
+	column group_label
+		dataType: string
+		lineageTag: d712f3b9-e4eb-5270-9c9d-9bc502ba2e3b
+		summarizeBy: none
+		sourceColumn: group_label
+		sortByColumn: arm_sort
+
+	partition dim_arm = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "dim_arm.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"arm", type text},
+				        {"arm_sort", Int64.Type},
+				        {"is_email", Int64.Type}
+				    }, "en-US"),
+				    Label0 = Table.AddColumn(Typed, "group_label", each if [arm] = "Mens E-Mail" then "Men's email" else if [arm] = "Womens E-Mail" then "Women's email" else "No email", type text)
+				in
+				    Label0

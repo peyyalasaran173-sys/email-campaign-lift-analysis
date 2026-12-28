@@ -1,0 +1,30 @@
+# Large files that run_all.py rebuilds
+data/simulated/*.csv
+data/processed/campaign.db
+data/processed/customers_clean.csv
+powerbi/data/fact_customers.csv
+*.partial
+
+# Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# Power BI: per-user settings, local data cache, and other .pbix files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+powerbi/*.pbix
+# the published dashboard file, saved without its user-bound security entry
+!powerbi/email_campaign_executive.pbix
+
+# Kept on this computer only
+docs/02_*
+docs/05_*
+docs/07_*
+powerbi/report/
+reports/figures/powerbi_page_*.png

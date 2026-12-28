@@ -1,0 +1,124 @@
+table results_segments
+	lineageTag: b6c03e61-5353-5bb0-bdf9-4bcef48bc3d2
+
+	column analysis_type
+		dataType: string
+		lineageTag: d0ef4a5e-81cc-5ac5-92c1-8a264af4a263
+		summarizeBy: none
+		sourceColumn: analysis_type
+
+	column dimension_label
+		dataType: string
+		lineageTag: d8fa721c-0738-54ea-ab14-fc7be97f9f8e
+		summarizeBy: none
+		sourceColumn: dimension_label
+		sortByColumn: dimension_sort
+
+	column dimension_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f66792a9-b20b-54ce-ac82-ff55015ab971
+		summarizeBy: none
+		sourceColumn: dimension_sort
+
+	column segment_label
+		dataType: string
+		lineageTag: 6d4545fe-4134-571b-acad-c3522fc56d65
+		summarizeBy: none
+		sourceColumn: segment_label
+		sortByColumn: segment_sort
+
+	column segment_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d7226c43-51e0-5dd1-acb1-3658c7eb4b5d
+		summarizeBy: none
+		sourceColumn: segment_sort
+
+	column arm
+		dataType: string
+		isHidden
+		lineageTag: a1724461-bbb4-5126-8e9e-6ad3ffdc436f
+		summarizeBy: none
+		sourceColumn: arm
+
+	column n
+		dataType: int64
+		formatString: #,0
+		lineageTag: be3b9354-ad56-56dc-91c1-a6d196d262cc
+		summarizeBy: none
+		sourceColumn: n
+
+	column control_n
+		dataType: int64
+		formatString: #,0
+		lineageTag: 80fc6082-d3b5-5152-92f8-ef87dfb4f128
+		summarizeBy: none
+		sourceColumn: control_n
+
+	column spend_lift
+		dataType: double
+		lineageTag: fa83fa6e-daec-5725-990b-5f151b2a23d5
+		summarizeBy: none
+		sourceColumn: spend_lift
+
+	column ci_low
+		dataType: double
+		lineageTag: 742a80c1-be4f-5cc8-8190-0a710e1d6426
+		summarizeBy: none
+		sourceColumn: ci_low
+
+	column ci_high
+		dataType: double
+		lineageTag: ecd87af0-53fd-519f-8c10-e005dd58dcf9
+		summarizeBy: none
+		sourceColumn: ci_high
+
+	column conversion_lift_pp
+		dataType: double
+		lineageTag: a806312d-7b40-56bc-801e-b49490061b65
+		summarizeBy: none
+		sourceColumn: conversion_lift_pp
+
+	column visit_lift_pp
+		dataType: double
+		lineageTag: ac940dbd-93a1-5f1a-a644-189e20958c85
+		summarizeBy: none
+		sourceColumn: visit_lift_pp
+
+	column segment_display
+		dataType: string
+		lineageTag: 3a232a35-02be-53f3-8ef0-01cbc4d7bc63
+		summarizeBy: none
+		sourceColumn: segment_display
+		sortByColumn: segment_sort
+
+	partition results_segments = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "results_segments.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"analysis_type", type text},
+				        {"dimension_label", type text},
+				        {"dimension_sort", Int64.Type},
+				        {"segment_label", type text},
+				        {"segment_sort", Int64.Type},
+				        {"arm", type text},
+				        {"n", Int64.Type},
+				        {"control_n", Int64.Type},
+				        {"spend_lift", type number},
+				        {"ci_low", type number},
+				        {"ci_high", type number},
+				        {"conversion_lift_pp", type number},
+				        {"visit_lift_pp", type number}
+				    }, "en-US"),
+				    Label0 = Table.AddColumn(Typed, "segment_display", each if [segment_label] = "Mens only" then "Men's products" else if [segment_label] = "Womens only" then "Women's products" else if [segment_label] = "Both" then "Men's and women's" else [segment_label], type text)
+				in
+				    Label0

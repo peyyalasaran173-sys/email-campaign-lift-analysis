@@ -1,0 +1,26 @@
+scenario_basis,margin,cost_per_email,is_base_case,Mens E-Mail,Womens E-Mail,recommendation
+ASSUMED margin and cost,0.2,0.01,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.2,0.05,False,Send,Test again,Send Mens E-Mail
+ASSUMED margin and cost,0.2,0.1,False,Test again,Do not send,No email qualifies for Send; test again: Mens E-Mail
+ASSUMED margin and cost,0.2,0.25,False,Do not send,Do not send,Do not send either email
+ASSUMED margin and cost,0.2,0.5,False,Do not send,Do not send,Do not send either email
+ASSUMED margin and cost,0.3,0.01,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.3,0.05,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.3,0.1,False,Send,Test again,Send Mens E-Mail
+ASSUMED margin and cost,0.3,0.25,False,Do not send,Do not send,Do not send either email
+ASSUMED margin and cost,0.3,0.5,False,Do not send,Do not send,Do not send either email
+ASSUMED margin and cost,0.4,0.01,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.4,0.05,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.4,0.1,True,Send,Test again,Send Mens E-Mail
+ASSUMED margin and cost,0.4,0.25,False,Test again,Do not send,No email qualifies for Send; test again: Mens E-Mail
+ASSUMED margin and cost,0.4,0.5,False,Do not send,Do not send,Do not send either email
+ASSUMED margin and cost,0.5,0.01,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.5,0.05,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.5,0.1,False,Send,Test again,Send Mens E-Mail
+ASSUMED margin and cost,0.5,0.25,False,Test again,Do not send,No email qualifies for Send; test again: Mens E-Mail
+ASSUMED margin and cost,0.5,0.5,False,Do not send,Do not send,Do not send either email
+ASSUMED margin and cost,0.6,0.01,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.6,0.05,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.6,0.1,False,Send,Send,Both qualify; prefer Mens E-Mail (higher estimated profit)
+ASSUMED margin and cost,0.6,0.25,False,Send,Test again,Send Mens E-Mail
+ASSUMED margin and cost,0.6,0.5,False,Do not send,Do not send,Do not send either email

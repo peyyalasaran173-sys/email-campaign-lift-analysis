@@ -1,0 +1,240 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "p2",
+  "displayName": "Profitability",
+  "displayOption": "FitToPage",
+  "width": 1280,
+  "height": 720,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#eef2f7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#eef2f7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "p2_chm",
+      "target": "p2_head",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_rcm",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_rcw",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_rd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_chw",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_bmb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_bmc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_bmd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_bwb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_bwc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_bwd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chm",
+      "target": "p2_grid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_head",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_rcm",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_rcw",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_rd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_chm",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_bmb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_bmc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_bmd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_bwb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_bwc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_bwd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_chw",
+      "target": "p2_grid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_head",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_rcm",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_rcw",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_rd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_chm",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_chw",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_bmb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_bmc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_bmd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_bwb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_bwc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2_grid",
+      "target": "p2_bwd",
+      "type": "NoFilter"
+    }
+  ]
+}

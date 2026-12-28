@@ -1,0 +1,15 @@
+table 'Cost Axis'
+	lineageTag: 15531c94-c299-5365-9075-0b52c1fc4098
+
+	column 'Cost per email'
+		dataType: double
+		formatString: \$0.00
+		lineageTag: 0a300d05-b546-5815-84af-018ad15eaae9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cost per email]
+
+	partition 'Cost Axis' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( 0, 50, 1 ), "Cost per email", DIVIDE ( [Value], 100 ) )

@@ -1,0 +1,15 @@
+table 'Cost Assumption'
+	lineageTag: 8850a805-83b2-5e12-bd9f-15f6db13a02f
+
+	column 'Email cost'
+		dataType: double
+		formatString: \$0.00
+		lineageTag: 3fdb4da8-9b7e-5a0a-b095-f8011efc7fde
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Email cost]
+
+	partition 'Cost Assumption' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( 1, 50, 1 ), "Email cost", DIVIDE ( [Value], 100 ) )

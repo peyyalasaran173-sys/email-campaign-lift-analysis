@@ -1,0 +1,3 @@
+query,index,median_ms,runs,query_plan
+SELECT * FROM v_scale_audience,without index,154.6,7,CO-ROUTINE v_scale_audience; COMPOUND QUERY; LEFT-MOST SUBQUERY; SCAN customers; USE TEMP B-TREE FOR GROUP BY; UNION ALL; SCAN customers_simulated; USE TEMP B-TREE FOR GROUP BY; SCAN v_scale_audience
+SELECT * FROM v_scale_audience,with index,48.2,7,CO-ROUTINE v_scale_audience; COMPOUND QUERY; LEFT-MOST SUBQUERY; SCAN customers; USE TEMP B-TREE FOR GROUP BY; UNION ALL; SEARCH customers_simulated USING COVERING INDEX idx_simulated_history (history>?); USE TEMP B-TREE FOR GROUP BY; SCAN v_scale_audience

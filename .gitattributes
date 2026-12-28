@@ -1,0 +1,7 @@
+# No line-ending conversion anywhere: every file is stored and checked out byte for byte,
+# whatever core.autocrlf is set to. The build checks the raw CSV's SHA256.
+* -text
+data/raw/hillstrom_email.csv -text
+*.pbix binary
+*.png binary
+*.pdf binary

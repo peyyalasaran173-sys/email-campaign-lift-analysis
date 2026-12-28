@@ -1,0 +1,20 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_arm
+ref table dim_source
+ref table fact_customers
+ref table results_primary
+ref table results_secondary
+ref table results_head_to_head
+ref table results_segments
+ref table results_interactions
+ref table results_scenarios
+ref table 'Margin Assumption'
+ref table 'Cost Assumption'
+ref table 'Cost Axis'
+ref table _Measures

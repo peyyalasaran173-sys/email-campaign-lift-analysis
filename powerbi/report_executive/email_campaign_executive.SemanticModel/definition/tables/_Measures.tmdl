@@ -1,0 +1,759 @@
+table _Measures
+	lineageTag: 66308898-0c32-5002-8bbd-3fe73da5d2ba
+
+	/// Real customers in the current selection.
+	measure Customers =
+			CALCULATE (
+			    COUNTROWS ( fact_customers ),
+			    REMOVEFILTERS ( dim_source ),
+			    fact_customers[data_source] = "Real"
+			)
+		formatString: #,0
+		lineageTag: a5fcdf70-7ea8-5883-bc44-2f1b4cda3067
+
+	/// Spend in the two weeks after the send.
+	measure 'Total spend' =
+			CALCULATE (
+			    SUM ( fact_customers[spend] ),
+			    REMOVEFILTERS ( dim_source ),
+			    fact_customers[data_source] = "Real"
+			)
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 1e02b450-2eac-5602-8934-8e08820604bb
+
+	/// Spend per customer, zeros included.
+	measure 'Mean spend' =
+			DIVIDE ( [Total spend], [Customers] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: aa871520-b7eb-5c42-bca4-efa128bbab52
+
+	/// Share of customers who visited the site.
+	measure 'Visit rate' =
+			VAR Visitors =
+			    CALCULATE (
+			        SUM ( fact_customers[visit] ),
+			        REMOVEFILTERS ( dim_source ),
+			        fact_customers[data_source] = "Real"
+			    )
+			RETURN
+			    DIVIDE ( Visitors, [Customers] )
+		formatString: 0.00%
+		lineageTag: 3330a027-2064-5230-8495-6d9fd42408a3
+
+	/// Share of customers who bought.
+	measure 'Purchase rate' =
+			VAR Buyers =
+			    CALCULATE (
+			        SUM ( fact_customers[conversion] ),
+			        REMOVEFILTERS ( dim_source ),
+			        fact_customers[data_source] = "Real"
+			    )
+			RETURN
+			    DIVIDE ( Buyers, [Customers] )
+		formatString: 0.00%
+		lineageTag: 9699afbd-0bf7-5f4e-a999-854c72f9b71c
+
+	/// Spend per customer without an email, whatever arm is selected.
+	measure 'Control mean spend' =
+			CALCULATE ( [Mean spend], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "No E-Mail" )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 123a284a-a5bb-5e54-aada-5ad266e45174
+
+	/// Lift rebuilt from customer rows, to cross-check the imported figure. Blank unless one email arm is in context.
+	measure 'Spend lift from customers' =
+			IF (
+			    SELECTEDVALUE ( dim_arm[is_email] ) = 1,
+			    [Mean spend] - [Control mean spend]
+			)
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: bde8efd0-845c-5edc-be02-88f2a33f278a
+
+	/// Extra spend per customer against No E-Mail. Blank unless one email arm is in context.
+	measure 'Spend lift' =
+			SELECTEDVALUE ( results_primary[spend_lift] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 90793916-3654-580b-8cf1-fe435fbf3c3e
+
+	/// Lower end of the 95% Welch interval. Blank unless one email arm is in context.
+	measure 'Spend lift CI low' =
+			SELECTEDVALUE ( results_primary[ci_low] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 4cbbac67-b83d-5ab6-9074-979fbd73d792
+
+	/// Upper end of the 95% Welch interval. Blank unless one email arm is in context.
+	measure 'Spend lift CI high' =
+			SELECTEDVALUE ( results_primary[ci_high] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 5a7441e7-ad65-538b-be39-ec0e3ba80512
+
+	/// p-value adjusted for the two primary comparisons.
+	measure 'Holm adjusted p' =
+			SELECTEDVALUE ( results_primary[p_holm] )
+		formatString: 0.0000
+		lineageTag: 5ac666e4-632a-553c-894e-5ecc9668c542
+
+	/// The same p-value, readable when very small.
+	measure 'Holm p text' =
+			VAR P = [Holm adjusted p]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( P ),
+			        IF ( P < 0.0001, "< 0.0001", FORMAT ( P, "0.0000" ) )
+			    )
+		lineageTag: f8a49da4-062a-5824-9d3c-022595802453
+
+	/// One line with estimate and interval.
+	measure 'Spend lift summary' =
+			IF (
+			    NOT ISBLANK ( [Spend lift] ),
+			    FORMAT ( [Spend lift], "$0.00" ) & " (95% CI " & FORMAT ( [Spend lift CI low], "$0.00" )
+			        & " to " & FORMAT ( [Spend lift CI high], "$0.00" ) & ")",
+			    "Select one email"
+			)
+		lineageTag: 13abd631-1b2c-5d64-a507-07208e96688e
+
+	/// ASSUMED margin from the slider; 40% if nothing or several values are selected.
+	measure 'Margin value' =
+			SELECTEDVALUE ( 'Margin Assumption'[Margin], 0.40 )
+		formatString: 0%
+		lineageTag: dc0dea56-938c-5450-95c5-cfd1cc9b1e88
+
+	/// ASSUMED cost per email from the slider; $0.10 if nothing or several values are selected.
+	measure 'Cost value' =
+			SELECTEDVALUE ( 'Cost Assumption'[Email cost], 0.10 )
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 2b4cbc11-3a72-5e02-97c8-efa69741f5e6
+
+	/// Label that must sit on every page that shows profit.
+	measure 'Assumption label' =
+			"ASSUMPTIONS, not data: " & FORMAT ( [Margin value], "0%" ) & " margin, "
+			    & FORMAT ( [Cost value], "$0.00" ) & " per email"
+		lineageTag: f0431b98-5f11-5025-8c44-b8bcac51fa40
+
+	/// Margin x extra spend - cost. The blank check stops a missing lift showing as minus the cost.
+	measure 'Profit per email' =
+			VAR Lift = [Spend lift]
+			RETURN
+			    IF ( NOT ISBLANK ( Lift ), [Margin value] * Lift - [Cost value] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 9637ef8c-dc7d-518b-8562-c42d87cfde6a
+
+	/// Profit at the low end of the interval. The blank check stops a missing lift showing as minus the cost.
+	measure 'Profit per email CI low' =
+			VAR Lift = [Spend lift CI low]
+			RETURN
+			    IF ( NOT ISBLANK ( Lift ), [Margin value] * Lift - [Cost value] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 48ea923d-a2b5-51b2-9a7b-1a7533b94301
+
+	/// Profit at the high end of the interval. The blank check stops a missing lift showing as minus the cost.
+	measure 'Profit per email CI high' =
+			VAR Lift = [Spend lift CI high]
+			RETURN
+			    IF ( NOT ISBLANK ( Lift ), [Margin value] * Lift - [Cost value] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: ee396d93-e8bb-5dcb-9932-c32caa6ff3d4
+
+	/// Most you could pay per email and not lose money.
+	measure 'Break-even cost' =
+			VAR Lift = [Spend lift]
+			RETURN
+			    IF ( NOT ISBLANK ( Lift ), [Margin value] * Lift )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 792b1e51-f210-5d8a-a157-2641910fa0d5
+
+	/// Margin needed to cover the cost. Blank if the lift is zero or less.
+	measure 'Break-even margin' =
+			VAR Lift = [Spend lift]
+			RETURN
+			    IF ( Lift > 0, DIVIDE ( [Cost value], Lift ) )
+		formatString: 0.0%
+		lineageTag: 5f68bff2-c8a6-5668-a3d6-6e23d5024879
+
+	/// A higher lift needs less margin, so this uses the high lift.
+	measure 'Break-even margin CI low' =
+			VAR Lift = [Spend lift CI high]
+			RETURN
+			    IF ( Lift > 0, DIVIDE ( [Cost value], Lift ) )
+		formatString: 0.0%
+		lineageTag: 3fcc2feb-b81d-528d-8e8f-faa3418d02d6
+
+	/// Uses the low lift. Blank means there is no upper limit.
+	measure 'Break-even margin CI high' =
+			VAR Lift = [Spend lift CI low]
+			RETURN
+			    IF ( Lift > 0, DIVIDE ( [Cost value], Lift ) )
+		formatString: 0.0%
+		lineageTag: ebe48815-9282-5166-964b-ae8f5e36971a
+
+	/// Readable break-even margin, covering the no-limit and over-100% cases.
+	measure 'Break-even margin summary' =
+			VAR Estimate = [Break-even margin]
+			VAR Low = [Break-even margin CI low]
+			VAR High = [Break-even margin CI high]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [Spend lift] ), "Select one email",
+			        ISBLANK ( Estimate ), "No margin can break even",
+			        Estimate > 1, "Cannot break even (needs over 100% margin)",
+			        FORMAT ( Estimate, "0.0%" ) & " (95% CI " & FORMAT ( Low, "0.0%" ) & " to "
+			            & IF ( ISBLANK ( High ), "no upper limit", FORMAT ( High, "0.0%" ) ) & ")"
+			    )
+		lineageTag: 57e1b497-4f43-5c1a-accf-b182bc58cda8
+
+	/// Extra spend per customer needed to pay for one email. A fixed threshold, the same for both emails.
+	measure 'Break-even extra spend' =
+			DIVIDE ( [Cost value], [Margin value] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 6368751c-2356-5ddf-a9e6-84257a9c5742
+
+	/// Where the whole interval sits against break-even.
+	measure Verdict =
+			VAR Threshold = [Break-even extra spend]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [Spend lift] ), "Select one email",
+			        [Spend lift CI low] > Threshold, "Pays back across the interval",
+			        [Spend lift CI high] < Threshold, "Loses across the interval",
+			        "Uncertain: interval includes break-even"
+			    )
+		lineageTag: 5d127afb-de36-5704-b481-152826d86e8e
+
+	/// The analysis plan's rule for one email.
+	measure Decision =
+			VAR Arm = SELECTEDVALUE ( dim_arm[arm] )
+			VAR Lift = [Spend lift]
+			VAR P = [Holm adjusted p]
+			VAR Profit = [Profit per email]
+			VAR ProfitLow = [Profit per email CI low]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Lift ), IF ( Arm = "No E-Mail", "Baseline (no email)", "Select one email" ),
+			        Profit <= 0, "Do not send",
+			        Lift > 0 && P < 0.05 && ProfitLow > 0, "Send",
+			        "Test again"
+			    )
+		lineageTag: 705083eb-ad6b-5b66-b79e-0b313e2610db
+
+	/// Combines both decisions. Ignores any arm selection.
+	measure 'Overall recommendation' =
+			VAR MensDecision =
+			    CALCULATE ( [Decision], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Mens E-Mail" )
+			VAR WomensDecision =
+			    CALCULATE ( [Decision], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Womens E-Mail" )
+			VAR MensProfit =
+			    CALCULATE ( [Profit per email], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Mens E-Mail" )
+			VAR WomensProfit =
+			    CALCULATE ( [Profit per email], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Womens E-Mail" )
+			VAR DiffLow =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[ci_low] ), results_head_to_head[metric] = "mean_spend" )
+			VAR DiffHigh =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[ci_high] ), results_head_to_head[metric] = "mean_spend" )
+			VAR Best = IF ( MensProfit >= WomensProfit, "Mens E-Mail", "Womens E-Mail" )
+			VAR NotSeparated =
+			    IF ( DiffLow <= 0 && DiffHigh >= 0, ", but the data does not clearly separate them", "" )
+			VAR Again =
+			    IF (
+			        MensDecision = "Test again" && WomensDecision = "Test again",
+			        "Mens E-Mail and Womens E-Mail",
+			        IF (
+			            MensDecision = "Test again", "Mens E-Mail",
+			            IF ( WomensDecision = "Test again", "Womens E-Mail" )
+			        )
+			    )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        MensDecision = "Send" && WomensDecision = "Send",
+			            "Both qualify; prefer " & Best & " (higher estimated profit)" & NotSeparated,
+			        MensDecision = "Send", "Send Mens E-Mail",
+			        WomensDecision = "Send", "Send Womens E-Mail",
+			        NOT ISBLANK ( Again ), "No email qualifies for Send; test again: " & Again,
+			        "Do not send either email"
+			    )
+		lineageTag: 2bacda93-f34c-5384-975a-84739a316957
+
+	/// Direct comparison of the two emails.
+	measure 'Mens vs Womens spend text' =
+			VAR Diff =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[difference] ), results_head_to_head[metric] = "mean_spend" )
+			VAR DiffLow =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[ci_low] ), results_head_to_head[metric] = "mean_spend" )
+			VAR DiffHigh =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[ci_high] ), results_head_to_head[metric] = "mean_spend" )
+			RETURN
+			    "Mens minus Womens spend per customer: " & FORMAT ( Diff, "$0.00" ) & " (95% CI "
+			        & FORMAT ( DiffLow, "$0.00" ) & " to " & FORMAT ( DiffHigh, "$0.00" ) & "). Secondary comparison"
+			        & IF ( DiffLow <= 0 && DiffHigh >= 0, "; the data does not clearly separate them.", "." )
+		lineageTag: 37e7f4af-d1e3-52a7-aaf7-6f57a3581285
+
+	/// Profit at each cost on the chart's x axis. Uses the margin slider; ignores the cost slider.
+	measure 'Curve profit' =
+			VAR Lift = [Spend lift]
+			VAR AxisCost = SELECTEDVALUE ( 'Cost Axis'[Cost per email] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Lift ) && NOT ISBLANK ( AxisCost ),
+			        [Margin value] * Lift - AxisCost
+			    )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 11f295b7-8edb-5d7f-ab44-f3a25391ccae
+
+	/// Low line of the profit chart. Uses the margin slider; ignores the cost slider.
+	measure 'Curve profit CI low' =
+			VAR Lift = [Spend lift CI low]
+			VAR AxisCost = SELECTEDVALUE ( 'Cost Axis'[Cost per email] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Lift ) && NOT ISBLANK ( AxisCost ),
+			        [Margin value] * Lift - AxisCost
+			    )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 8e7a8192-194c-5a36-9f54-bd2e137b35b3
+
+	/// High line of the profit chart. Uses the margin slider; ignores the cost slider.
+	measure 'Curve profit CI high' =
+			VAR Lift = [Spend lift CI high]
+			VAR AxisCost = SELECTEDVALUE ( 'Cost Axis'[Cost per email] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Lift ) && NOT ISBLANK ( AxisCost ),
+			        [Margin value] * Lift - AxisCost
+			    )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 8ad72028-f467-5c7c-b2e1-b2cae0489c63
+
+	/// Both decisions for one margin and cost on the analysis grid (M = Mens, W = Womens).
+	measure 'Grid decision' =
+			SELECTEDVALUE ( results_scenarios[decisions] )
+		lineageTag: 3bbfd05a-5d67-56b5-a882-2d9d7dea065c
+
+	/// Exploratory spend lift for one segment and email.
+	measure 'Segment lift' =
+			SELECTEDVALUE ( results_segments[spend_lift] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: d111e422-4fba-5b9b-b383-4a665b1e681a
+
+	/// Low end of its 95% interval.
+	measure 'Segment lift CI low' =
+			SELECTEDVALUE ( results_segments[ci_low] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 1c9b227f-53f0-503c-8331-5ae6e78268dc
+
+	/// High end of its 95% interval.
+	measure 'Segment lift CI high' =
+			SELECTEDVALUE ( results_segments[ci_high] )
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: 103d465d-fd8c-54ab-ae9b-1f66a8536e9a
+
+	/// The warning for page 3.
+	measure 'Interaction note' =
+			VAR Passed =
+			    COUNTROWS (
+			        FILTER ( ALL ( results_interactions ), results_interactions[differs_after_correction] = "Yes" )
+			    ) + 0
+			RETURN
+			    "EXPLORATORY. " & Passed & " of " & COUNTROWS ( ALL ( results_interactions ) )
+			        & " interaction tests pass correction. Use these as ideas for the next test, not as targeting rules."
+		lineageTag: 1f82fd9c-9887-5d7d-9a5e-bbcea514aa99
+
+	/// Rows in the current selection, real or simulated.
+	measure 'Scale rows' =
+			COUNTROWS ( fact_customers )
+		formatString: #,0
+		lineageTag: 63a546fe-5f6c-5ec9-b3d1-faf6da433eb0
+
+	/// All rows from both sources, whatever source is selected.
+	measure 'Scale total rows' =
+			CALCULATE ( [Scale rows], REMOVEFILTERS ( dim_source ) )
+		formatString: #,0
+		lineageTag: 1fc7b978-b2a7-57cb-ad82-154f27cb2b59
+
+	/// Simulated rows, whatever source is selected.
+	measure 'Scale simulated rows' =
+			CALCULATE (
+			    [Scale rows],
+			    REMOVEFILTERS ( dim_source ),
+			    fact_customers[data_source] = "Simulated"
+			)
+		formatString: #,0
+		lineageTag: e9d5a4b4-0725-575c-a844-84bba4b90735
+
+	/// Simulated rows as a share of all rows.
+	measure 'Scale share simulated' =
+			DIVIDE ( [Scale simulated rows], [Scale total rows] )
+		formatString: 0.0%
+		lineageTag: 0e267ef3-4df6-5a35-b124-35e1a5a64802
+
+	/// Visit rate within one source.
+	measure 'Scale visit rate' =
+			IF (
+			    HASONEVALUE ( dim_source[data_source] ),
+			    DIVIDE ( SUM ( fact_customers[visit] ), [Scale rows] )
+			)
+		formatString: 0.00%
+		lineageTag: 011ae097-2e6b-5d77-b944-75ef0bfd080d
+
+	/// Purchase rate within one source.
+	measure 'Scale purchase rate' =
+			IF (
+			    HASONEVALUE ( dim_source[data_source] ),
+			    DIVIDE ( SUM ( fact_customers[conversion] ), [Scale rows] )
+			)
+		formatString: 0.00%
+		lineageTag: 955f1808-1907-516b-a711-83017254edb1
+
+	/// Spend per customer within one source, zeros included.
+	measure 'Scale mean spend' =
+			IF (
+			    HASONEVALUE ( dim_source[data_source] ),
+			    DIVIDE ( SUM ( fact_customers[spend] ), [Scale rows] )
+			)
+		formatString: \$#,0.000;-\$#,0.000;\$0.000
+		lineageTag: d0413749-3f01-55e4-ab66-9496602c26e4
+
+	/// Status colour for the Decision wording: green Send, amber Test again, dark grey otherwise.
+	measure 'Decision colour' =
+			SWITCH ( [Decision], "Send", "#1b6e3a", "Test again", "#8a5300", "#44505f" )
+		lineageTag: a33d5cee-3cc6-5c7b-9e62-8791c475a263
+
+	/// Background of one cell of the decision grid: green if either email is Send, else amber if either is Test again, else grey. The cell text carries the words.
+	measure 'Grid colour' =
+			VAR Mens = SELECTEDVALUE ( results_scenarios[mens_decision] )
+			VAR Womens = SELECTEDVALUE ( results_scenarios[womens_decision] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Mens ), BLANK (),
+			        Mens = "Send" || Womens = "Send", "#dcefe0",
+			        Mens = "Test again" || Womens = "Test again", "#fbeccb",
+			        "#e6e9ee"
+			    )
+		lineageTag: abd9da42-86e3-56ef-a316-9db480eba61a
+
+	/// Extra spend per 1,000 customers emailed, compared with no email.
+	measure 'Extra sales per 1,000' =
+			IF ( NOT ISBLANK ( [Spend lift] ), [Spend lift] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: e979e800-8cd2-51ae-8c88-a4449d428678
+
+	/// Low end of the 95% confidence range.
+	measure 'Extra sales per 1,000 low' =
+			IF ( NOT ISBLANK ( [Spend lift CI low] ), [Spend lift CI low] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: 987c62ef-2f00-5483-883b-4e786896c68a
+
+	/// High end of the 95% confidence range.
+	measure 'Extra sales per 1,000 high' =
+			IF ( NOT ISBLANK ( [Spend lift CI high] ), [Spend lift CI high] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: 3d33f836-8533-5caf-9a60-103796114d80
+
+	/// Estimated profit per 1,000 customers emailed at the assumed margin and cost.
+	measure 'Profit per 1,000' =
+			IF ( NOT ISBLANK ( [Profit per email] ), [Profit per email] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: 5ebc6bb1-bac2-5e5b-af71-6e72d1f17a8c
+
+	/// Average spend per customer in one group, zeros included.
+	measure 'Spend per customer' =
+			[Mean spend]
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 7d656d17-fe45-5204-bc4e-9a4713ffa61b
+
+	/// Extra spend per customer compared with no email.
+	measure 'Extra spend per customer' =
+			[Spend lift]
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: e51e53a0-e527-5b89-b536-bdfe78efe26e
+
+	/// Highest cost per email at which the estimate still breaks even.
+	measure 'Break-even cost per email' =
+			[Break-even cost]
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 648c336c-fc20-5258-90b1-e57977511e41
+
+	/// Range under the first headline figure, naming the confidence level.
+	measure 'Sales confidence note' =
+			IF (
+			    NOT ISBLANK ( [Spend lift] ),
+			    "95% confidence range: " & FORMAT ( [Extra sales per 1,000 low], "$#,0;-$#,0" ) & " to " & FORMAT ( [Extra sales per 1,000 high], "$#,0;-$#,0" )
+			)
+		lineageTag: 99c1f3ef-f570-5cf7-90e9-2e84a7273e5e
+
+	/// Range under an extra sales figure.
+	measure 'Sales range note' =
+			IF (
+			    NOT ISBLANK ( [Spend lift] ),
+			    "Range: " & FORMAT ( [Extra sales per 1,000 low], "$#,0;-$#,0" ) & " to " & FORMAT ( [Extra sales per 1,000 high], "$#,0;-$#,0" )
+			)
+		lineageTag: b3f9bd09-fd5e-5be0-8854-212d2b2b9024
+
+	/// Range under an estimated profit figure.
+	measure 'Profit range note' =
+			IF (
+			    NOT ISBLANK ( [Spend lift] ),
+			    "Range: " & FORMAT ( [Profit per email CI low] * 1000, "$#,0;-$#,0" ) & " to " & FORMAT ( [Profit per email CI high] * 1000, "$#,0;-$#,0" )
+			)
+		lineageTag: faeeccd7-5518-502f-a573-e9818ee9af4d
+
+	/// Range under the break-even cost figure.
+	measure 'Break-even range note' =
+			IF (
+			    NOT ISBLANK ( [Spend lift] ),
+			    "Range: " & FORMAT ( [Margin value] * [Spend lift CI low], "$0.00" ) & " to " & FORMAT ( [Margin value] * [Spend lift CI high], "$0.00" )
+			)
+		lineageTag: ec40d680-b01c-5b6e-8d8e-5df0d6d744de
+
+	/// The one place page 1 states its assumptions.
+	measure 'Summary assumption line' =
+			"Profit and break-even figures assume a " & FORMAT ( [Margin value], "0%" ) & " margin and "
+			    & FORMAT ( [Cost value], "$0.00" ) & " per email. Extra sales are compared with customers who received no email."
+		lineageTag: 8aacfc65-8212-571c-81e2-195ffb2cdb88
+
+	/// The decision for one email in plain words.
+	measure 'Recommendation headline' =
+			IF (
+			    NOT ISBLANK ( [Spend lift] ),
+			    SELECTEDVALUE ( dim_arm[group_label] ) & ": "
+			        & SWITCH ( [Decision], "Send", "roll out", "Test again", "retest before rollout", "Do not send", "do not send" )
+			)
+		lineageTag: 665877c0-1b79-5d3d-898a-93e371b70c66
+
+	/// One line explaining the decision.
+	measure 'Recommendation reason' =
+			VAR Profit = [Profit per email]
+			VAR Low = [Profit per email CI low]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Spend lift] ),
+			        SWITCH (
+			            [Decision],
+			            "Send", "Estimated profit stays positive across the whole range.",
+			            "Test again",
+			                IF (
+			                    Low > 0,
+			                    "Estimated profit is positive, but the result needs a larger test.",
+			                    "Estimated profit is positive, but a " & IF ( ABS ( Low ) < Profit, "small " ) & "loss is possible."
+			                ),
+			            "Do not send", "Estimated profit is zero or below at these values."
+			        )
+			    )
+		lineageTag: 2dbcf8db-cae4-527f-a152-535770451abe
+
+	/// The assumptions behind the live recommendation.
+	measure 'Selected values line' =
+			VAR MensSends =
+			    CALCULATE ( [Decision], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Mens E-Mail" ) = "Send"
+			VAR WomensSends =
+			    CALCULATE ( [Decision], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Womens E-Mail" ) = "Send"
+			VAR MensProfit =
+			    CALCULATE ( [Profit per email], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Mens E-Mail" )
+			VAR WomensProfit =
+			    CALCULATE ( [Profit per email], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Womens E-Mail" )
+			RETURN
+			    "Assumes a " & FORMAT ( [Margin value], "0%" ) & " margin and " & FORMAT ( [Cost value], "$0.00" )
+			        & " per email."
+			        & IF (
+			            MensSends && WomensSends,
+			            " Both qualify, and the " & IF ( MensProfit >= WomensProfit, "men's", "women's" )
+			                & " email has the higher estimated profit."
+			        )
+		lineageTag: 6a7a2e5e-d5f7-5a3d-b240-bd6f40af9731
+
+	/// Men's email against women's email.
+	measure 'Email comparison sentence' =
+			VAR Diff =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[difference] ), results_head_to_head[metric] = "mean_spend" )
+			VAR Low =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[ci_low] ), results_head_to_head[metric] = "mean_spend" )
+			VAR High =
+			    CALCULATE ( SELECTEDVALUE ( results_head_to_head[ci_high] ), results_head_to_head[metric] = "mean_spend" )
+			RETURN
+			    "The men's email brought in " & FORMAT ( Diff * 1000, "$#,0;-$#,0" )
+			        & " more per 1,000 customers than the women's email (range " & FORMAT ( Low * 1000, "$#,0;-$#,0" )
+			        & " to " & FORMAT ( High * 1000, "$#,0;-$#,0" ) & ")."
+		lineageTag: 7a27c07d-187d-5dcf-91a8-3a29fb4b941f
+
+	/// Heading of one profit chart. The cost is rounded to the nearest cent, so it is worded as approximate.
+	measure 'Profit chart heading' =
+			SELECTEDVALUE ( dim_arm[group_label] ) & ": breaks even at about " & FORMAT ( [Break-even cost], "$0.00" )
+			    & " per email"
+		lineageTag: 57a6abde-b1f4-5d97-8542-830b6001d1f8
+
+	/// Heading of a break-even card.
+	measure 'Break-even card heading' =
+			SELECTEDVALUE ( dim_arm[group_label] ) & ": approx. break-even"
+		lineageTag: fd63e6d4-a49d-5886-9d22-75fd7ad35c02
+
+	/// Lowest whole-percent margin at which one email still covers its cost. A minimum is rounded up; rounding to six places first stops a binary remainder pushing an exact percent up.
+	measure 'Break-even margin note' =
+			VAR Required = [Break-even margin]
+			VAR WholePercent = ROUNDUP ( ROUND ( Required * 100, 6 ), 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Spend lift] ),
+			        IF (
+			            ISBLANK ( Required ) || WholePercent > 100,
+			            "Cannot break even at " & FORMAT ( [Cost value], "$0.00" ) & " per email.",
+			            "Needs at least a " & FORMAT ( WholePercent / 100, "0%" ) & " margin at " & FORMAT ( [Cost value], "$0.00" )
+			                & " per email."
+			        )
+			    )
+		lineageTag: 0029647f-8fe7-5ec9-bd2b-4c0d7951c52b
+
+	/// Estimated profit line of the profit chart.
+	measure 'Curve profit per 1,000' =
+			IF ( NOT ISBLANK ( [Curve profit] ), [Curve profit] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: 088b25ea-1600-5fa8-910b-73dfa984358b
+
+	/// Low line of the profit chart.
+	measure 'Curve profit per 1,000 low' =
+			IF ( NOT ISBLANK ( [Curve profit CI low] ), [Curve profit CI low] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: 9349575a-0aa0-5c19-afb7-aa9eed4ba0ac
+
+	/// High line of the profit chart.
+	measure 'Curve profit per 1,000 high' =
+			IF ( NOT ISBLANK ( [Curve profit CI high] ), [Curve profit CI high] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: 9bf4b122-79d0-5b57-8ae0-51a9e47459ab
+
+	/// Both decisions for one margin and cost, men's email first.
+	measure 'Grid plain decision' =
+			VAR Mens = SELECTEDVALUE ( results_scenarios[mens_decision] )
+			VAR Womens = SELECTEDVALUE ( results_scenarios[womens_decision] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Mens ),
+			        SWITCH ( Mens, "Send", "Roll out", "Test again", "Retest", Mens ) & " / "
+			            & SWITCH ( Womens, "Send", "Roll out", "Test again", "Retest", Womens )
+			    )
+		lineageTag: c1f39bf3-c4dd-5a76-8999-01c11d6ab2f2
+
+	/// Extra spend per 1,000 customers emailed in one customer group.
+	measure 'Group extra sales' =
+			IF ( NOT ISBLANK ( [Segment lift] ), [Segment lift] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: 6664137d-1eef-5644-90fd-9981bd0b1b62
+
+	/// Low end of its range.
+	measure 'Group extra sales low' =
+			IF ( NOT ISBLANK ( [Segment lift CI low] ), [Segment lift CI low] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: a3b92205-43db-5a45-bc2a-cd67938beb9d
+
+	/// High end of its range.
+	measure 'Group extra sales high' =
+			IF ( NOT ISBLANK ( [Segment lift CI high] ), [Segment lift CI high] * 1000 )
+		formatString: \$#,0;-\$#,0;\$0
+		lineageTag: c1d68606-88a9-532c-9546-248224ee99f3
+
+	/// One cell of the customer group table: estimate, range and number emailed.
+	measure 'Group table cell' =
+			IF (
+			    NOT ISBLANK ( [Segment lift] ),
+			    FORMAT ( [Group extra sales], "$#,0;-$#,0" ) & UNICHAR ( 10 )
+			        & FORMAT ( [Group extra sales low], "$#,0;-$#,0" ) & " to "
+			        & FORMAT ( [Group extra sales high], "$#,0;-$#,0" ) & UNICHAR ( 10 )
+			        & FORMAT ( SUM ( results_segments[n] ), "#,0" ) & " emailed"
+			)
+		lineageTag: bbfa1578-2b81-5c49-91e1-19d9ad78ae14
+
+	/// The one sentence to take from the customer group page.
+	measure 'Group takeaway' =
+			VAR Passed =
+			    COUNTROWS (
+			        FILTER ( ALL ( results_interactions ), results_interactions[differs_after_correction] = "Yes" )
+			    ) + 0
+			VAR Total = COUNTROWS ( ALL ( results_interactions ) )
+			RETURN
+			    IF (
+			        Passed = 0,
+			        "None of the " & Total & " group comparisons was clear enough to act on. Test any targeting idea first.",
+			        Passed & " of " & Total & " group comparisons showed a clear difference, which a new test should confirm before any targeting."
+			    )
+		lineageTag: 3eaf20ab-e3d6-51e6-84eb-53224ce61e15
+
+	/// Range of the extra spend per customer.
+	measure 'Extra spend range text' =
+			IF (
+			    NOT ISBLANK ( [Spend lift] ),
+			    FORMAT ( [Spend lift CI low], "$0.00" ) & " to " & FORMAT ( [Spend lift CI high], "$0.00" )
+			)
+		lineageTag: 1f850961-62ba-5c5c-88f5-8baf23390bd8
+
+	/// Difference from no email in visit or purchase rate, in percentage points.
+	measure 'Rate difference' =
+			SELECTEDVALUE ( results_secondary[lift_pp] )
+		formatString: 0.00
+		lineageTag: c4a1ad76-d0c9-54fd-a2d1-54295a2ce327
+
+	/// Range of that difference.
+	measure 'Rate range text' =
+			VAR Low = SELECTEDVALUE ( results_secondary[ci_low_pp] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Low ),
+			        FORMAT ( Low, "0.00" ) & " to " & FORMAT ( SELECTEDVALUE ( results_secondary[ci_high_pp] ), "0.00" )
+			    )
+		lineageTag: 874ee979-2924-5ba0-ac9c-29a387a1a81c
+
+	/// Adjusted p-value of one group comparison.
+	measure 'Group adjusted p' =
+			SELECTEDVALUE ( results_interactions[p_bh] )
+		formatString: 0.00
+		lineageTag: d94472dd-b1d2-556a-9487-5e5e221523e8
+
+	/// Headline of the profitability page. It follows the margin control. The cost is rounded to the nearest cent, so it is worded as approximate.
+	measure 'Profit headline' =
+			"At " & FORMAT ( [Margin value], "0%" ) & " margin, men's break-even cost is about "
+			    & FORMAT (
+			        CALCULATE ( [Break-even cost], REMOVEFILTERS ( dim_arm ), dim_arm[arm] = "Mens E-Mail" ),
+			        "$0.00"
+			    )
+		lineageTag: f8af94ef-38d6-5f5b-a2a5-c9ca1cebdaa9
+
+	/// An empty value for the card whose title carries the profitability headline.
+	measure 'Header spacer' =
+			" "
+		lineageTag: 0d903689-9954-58cc-9e7a-a51e33a14c9a
+
+	/// Unit of the categories on the customer group chart, following the grouping control.
+	measure 'Group axis title' =
+			SELECTEDVALUE ( results_segments[dimension_label], "Customer group" )
+		lineageTag: 16bf6b97-9bec-57fb-884a-874e5e561d59
+
+	/// Title of the customer group chart.
+	measure 'Group chart title' =
+			VAR GroupName = SELECTEDVALUE ( results_segments[dimension_label], "Customer group" )
+			RETURN
+			    "Extra sales per 1,000 customers emailed, by "
+			        & IF ( GroupName = "New or established", "new or established customers", LOWER ( GroupName ) )
+		lineageTag: d15fa802-6965-5e53-83fb-00f17a6b7a9a
+
+	/// Title of the customer group table.
+	measure 'Group table title' =
+			VAR GroupName = SELECTEDVALUE ( results_segments[dimension_label], "Customer group" )
+			RETURN
+			    "Extra sales per 1,000, with range and number emailed, by "
+			        & IF ( GroupName = "New or established", "new or established customers", LOWER ( GroupName ) )
+		lineageTag: 1248b3ae-e039-5394-aab2-938bf6ac2000
+
+	column Holder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 083bc025-5d35-522a-9461-8dd5cc40539d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Holder]
+
+	partition _Measures = calculated
+		mode: import
+		source =
+				ROW ( "Holder", 0 )
