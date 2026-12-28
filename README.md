@@ -164,4 +164,4 @@ The simulated customers closely match the real ones because they were built to. 
 - Only 578 customers spent anything, so spend is noisy, especially within segments.
 - 6,562 rows are exact copies of an earlier row. There is no customer id, so they cannot be checked and are kept. Dropping them, or dropping the 12 customers who spent the $499 maximum, does not change the recommendation (`src/sensitivity.py`).
 
-**Honesty note:** arm-level averages from roughly the first half of the file were seen before the analysis plan was written, so this is not a blind pre-registration.
+**A note on the process:** some early averages from about half of the data were seen before the analysis plan was written. The plan was therefore not made completely blind to the results.
