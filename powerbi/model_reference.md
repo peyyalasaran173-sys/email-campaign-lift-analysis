@@ -19,10 +19,10 @@ You need: `powerbi\data\` (run `python src/export_powerbi.py` if it is missing),
 The queries below set every column type with the `en-US` locale, so `0.77` is read correctly even if Windows uses a comma as the decimal mark.
 
 1. Open Power Query (the "transform data" button).
-2. Create a new **blank query**, open its advanced editor, paste the line below, and name the query exactly `DataFolder`. The path below is the author's own folder: replace it with the full path of `powerbi\data\` on your computer, keeping the final backslash.
+2. Create a new **blank query**, open its advanced editor, paste the line below, and name the query exactly `DataFolder`. The path below is an example: replace it with the full path of `powerbi\data\` on your computer, keeping the final backslash.
 
 ```
-"D:\saran project\powerbi\data\"
+"C:\Users\you\email-campaign\powerbi\data\"
 ```
 
 3. For each of the 9 blocks below: new blank query, advanced editor, replace everything with the block, and rename the query to the block's title (for example `dim_arm`, without the row count).

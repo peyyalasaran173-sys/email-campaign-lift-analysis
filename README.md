@@ -42,7 +42,7 @@ In 2008 a retailer split 64,000 past customers at random into three groups: one 
 4. **Power BI** presents the findings to a marketing manager, with dropdowns to try other margins and costs.
 5. **211 automated tests** check the data, the calculations and the exported results.
 
-**Contents:** [Dashboard](#dashboard) | [Results](#results) | [Method](#method) | [Tools](#tools) | [Scale check](#the-1000000-row-scale-check) | [Limits](#limits)
+**Contents:** [Dashboard](#dashboard) | [Results](#results) | [Method](#method) | [Tools](#tools) | [Run it](#run-it) | [Scale check](#the-1000000-row-scale-check) | [Limits](#limits)
 
 ## Dashboard
 
@@ -145,6 +145,22 @@ Details: [notebook](notebooks/email_campaign_analysis.ipynb), [analysis plan](do
 | SQL (SQLite) | Loading, cleaning, data quality and balance checks, metrics by arm and segment, profit grid and customer value deciles (CTEs, views, `CASE`, window functions), and a covering index on the large table. See [`sql/`](sql/). |
 | Python | Significance tests, confidence intervals, bootstrap, multiple-test corrections, sample sizes, the decision rule, charts and automated tests. See [`src/`](src/) and [`tests/`](tests/). |
 | Power BI | The five-page dashboard above, for a marketing manager. Its values were checked against the Python results. See the [build guide](powerbi/BUILD_GUIDE.md). |
+
+## Run it
+
+With Python 3.12:
+
+```bash
+git clone https://github.com/peyyalasaran173-sys/email-campaign-lift-analysis.git
+cd email-campaign-lift-analysis
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
+python run_all.py                # rebuilds every result and chart, about 2 minutes
+python -m pytest -q              # 211 tests, about 2 to 3 minutes
+```
+
+The real data is included, so there is nothing else to download. To open the dashboard, see [Dashboard](#dashboard).
 
 ## The 1,000,000-row scale check
 

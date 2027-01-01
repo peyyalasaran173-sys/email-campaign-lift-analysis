@@ -16,7 +16,7 @@ The same report is stored as text files in `report_executive/`, so its model and
 
 1. Create the data files first. With Python 3.12, run `python -m pip install -r requirements.txt` and then `python run_all.py` from the project folder. The large customer file, `data/fact_customers.csv`, is not stored in the repository.
 2. Open `report_executive/email_campaign_executive.pbip` in a recent version of Power BI Desktop.
-3. Open the data transformation window (Power Query) and change the `DataFolder` parameter. It holds the author's own path. Set it to the full path of this `powerbi/data` folder on your computer, and keep the final backslash, for example `C:\Users\you\email-campaign\powerbi\data\`.
+3. Open the data transformation window (Power Query) and change the `DataFolder` parameter. It holds an example path. Set it to the full path of this `powerbi/data` folder on your computer, and keep the final backslash, for example `C:\Users\you\email-campaign\powerbi\data\`.
 4. Apply the change and refresh. Loading 1,000,000 rows takes a while.
 
 ## Where things come from
