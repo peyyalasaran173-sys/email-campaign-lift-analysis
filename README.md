@@ -181,3 +181,7 @@ The simulated customers closely match the real ones because they were built to. 
 - 6,562 rows are exact copies of an earlier row. There is no customer id, so they cannot be checked and are kept. Dropping them, or dropping the 12 customers who spent the $499 maximum, does not change the recommendation (`src/sensitivity.py`).
 
 **A note on the process:** some early averages from about half of the data were seen before the analysis plan was written. The plan was therefore not made completely blind to the results.
+
+## License
+
+The code is under the [MIT License](LICENSE). The MineThatData email dataset is not covered by it and belongs to its original publisher.
